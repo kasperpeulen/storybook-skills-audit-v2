@@ -1,0 +1,35 @@
+name: Check Storybook skills
+on: [push, workflow_dispatch]
+permissions:
+  contents: read
+
+jobs:
+  snyk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+      - name: Install the skills and check their Snyk audits
+        run: |
+          cd "$RUNNER_TEMP"
+          npx --yes skills@1.11.0 add "$GITHUB_REPOSITORY" --agent claude-code --copy --yes --json > install.json
+          jq -e 'length == 6 and all(.[]; .status == "installed")' install.json
+
+          for file in "$GITHUB_WORKSPACE"/skills/*/SKILL.md; do
+            name=$(basename "$(dirname "$file")")
+            cmp "$file" ".claude/skills/$name/SKILL.md"
+            path="$GITHUB_REPOSITORY/$name"
+            echo "https://skills.sh/$path/security/snyk"
+            for attempt in {1..12}; do
+              if curl -fsSL "https://skills.sh/api/download/$path" | jq -e --rawfile local "$file" '.files[0].contents == $local' >/dev/null &&
+                 curl -fsSL "https://skills.sh/api/v1/skills/audit/$path" | jq -e '.audits[] | select(.slug == "snyk")' > audit.json; then
+                break
+              fi
+              if [ "$attempt" = 12 ]; then echo "Missing or stale audit for $name"; exit 1; fi
+              sleep 5
+            done
+            cat audit.json
+            jq -e '.status == "pass" and .riskLevel == "LOW"' audit.json
+          done
