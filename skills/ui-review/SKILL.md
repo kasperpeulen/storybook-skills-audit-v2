@@ -6,10 +6,10 @@ description: Run this skill yourself when the user asks for a review, or to see 
 Prerequisites:
 
 1. Storybook must be installed in the project. Invoke the `/storybook-init` skill to set up Storybook, but only if the user explicitly invoked this skill and approves a Storybook installation.
-2. Storybook must be 11.0 or later. An 11.0 prerelease (`11.0.0-alpha.x`, `-beta.x` or `-rc.x`) or a canary build (`0.0.0-pr-*`) also counts. If it is older, invoke the `/storybook-upgrade` skill only after the user explicitly approves an upgrade.
+2. Storybook must be 11.0 or later. An 11.0 prerelease (`11.0.0-alpha.x`, `-beta.x` or `-rc.x`) or a canary build (`0.0.0-pr-*`) also counts. Treat a request to set up or install Storybook as approval to perform any required Storybook upgrade. For other requests, invoke the `/storybook-upgrade` skill only after the user explicitly approves an upgrade.
 
 Run the Storybook dev server and every Storybook CLI command from the same working directory: the package where Storybook is installed (in a monorepo often a leaf package such as `packages/ui`).
 
-Run `npx storybook skills ui-review` on its own for the installed version's CLI reference. Use it to find the requested stories or those affected by the change and create a review on the project's local Storybook dev server.
+Run `npx storybook skills ui-review` in a command of its own, without `head` or `tail`, and read its output: how to use the running Storybook dev server, and the commands that find the stories to show, of a change or of the components the user names, and create a review of them.
 
-End your answer with the review heading, summary and local link from `review create`. Include the link only once.
+When you create a review, end your final answer with the three lines `review create` prints, unchanged, and mention the review link nowhere else in it.

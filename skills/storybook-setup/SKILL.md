@@ -3,10 +3,9 @@ name: storybook-setup
 description: Use this skill when Storybook is already installed and the user wants it set up for the project, with a working `preview` file and stories for its real components. To write or update the stories of a component, use `/write-stories` instead.
 ---
 
-Check for a `storybook` dependency in `package.json` or a `.storybook/` directory. If neither exists, use `/storybook-init` for a new installation.
+Prerequisites:
 
-This guide requires Storybook 11.0 or later, including 11.0 prereleases and canary builds (`0.0.0-pr-*`). If an upgrade or repair is needed, explain why. Use `/storybook-upgrade` only with the user's approval, then resume setup.
+1. Storybook is installed when `package.json` lists a `storybook` dependency, of any version, or the project has a `.storybook/` directory (hidden: `ls -a` lists it, `rg --files` does not). Only when it has neither, switch to `/storybook-init`.
+2. Storybook must be 11.0 or later. An 11.0 prerelease (`11.0.0-alpha.x`, `-beta.x` or `-rc.x`) or a canary build (`0.0.0-pr-*`) also counts. If it is older, or upgrade/repair is needed first, switch to `/storybook-upgrade` and come back here afterwards. When the user asked to set up or install Storybook, the upgrade is the first step of that setup: tell them which version you upgrade from before you run it. For other requests, switch only after the user explicitly approves an upgrade.
 
-In the package where Storybook is installed, run `npx storybook skills setup` on its own. The installed CLI prints a Markdown guide tailored to this project. The command itself does not install skills or edit the Storybook configuration.
-
-Read the full guide for the framework-specific details. Configure the preview to match the app's styles and providers, write stories for real components, and verify them against the "Done when" checklist, including passing story tests and type checks.
+Run `npx storybook skills setup` in a command of its own, without `head` or `tail`, from the project root (or the Storybook package in a monorepo), and read its output: the setup guide for this project, which ships with the `storybook` package the project has installed. Setup is done only when its "Done when" list holds, which includes passing story tests.
